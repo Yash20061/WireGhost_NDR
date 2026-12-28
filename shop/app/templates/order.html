@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Order {{ order.code }} · Copper Kettle Supply{% endblock %}
+{% block content %}
+<div class="panel done">
+  <div class="tick" aria-hidden="true">✓</div>
+  <h1>Thanks, {{ order.name.split()[0] }}!</h1>
+  <p>Order <b>{{ order.code }}</b> is confirmed. (Demo only: nothing will be shipped.)</p>
+  {% for name, qty, unit in items %}
+  <div class="line"><span class="grow">{{ qty }} × {{ name }}</span><span>{{ (unit * qty) | money }}</span></div>
+  {% endfor %}
+  <div class="line total"><span class="grow">Total</span><span class="price">{{ order.total_cents | money }}</span></div>
+  <a href="/" class="btn">Back to the shop</a>
+</div>
+{% endblock %}

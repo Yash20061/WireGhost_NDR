@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Cart · Copper Kettle Supply{% endblock %}
+{% block content %}
+<h1>Your cart</h1>
+{% if not lines %}
+<p class="muted">Your cart is empty. <a href="/">Browse products</a></p>
+{% else %}
+<div class="panel">
+  {% for p, q in lines %}
+  <div class="line">
+    <div class="tile mini" style="--tile: {{ p.colour }}" aria-hidden="true">{{ p.name[0] }}</div>
+    <a href="/p/{{ p.slug }}" class="grow">{{ p.name }}</a>
+    <form method="post" action="/cart/update" class="qty">
+      <input type="hidden" name="product_id" value="{{ p.id }}">
+      <label class="sr-only" for="q{{ p.id }}">Quantity of {{ p.name }}</label>
+      <input id="q{{ p.id }}" name="qty" type="number" min="0" max="10" value="{{ q }}">
+      <button class="btn ghost small">Update</button>
+    </form>
+    <span class="price">{{ (p.price_cents * q) | money }}</span>
+  </div>
+  {% endfor %}
+  <div class="line total"><span class="grow">Total</span><span class="price">{{ total | money }}</span></div>
+</div>
+<div class="actions"><a href="/" class="btn ghost">Keep shopping</a><a href="/checkout" class="btn">Checkout</a></div>
+{% endif %}
+{% endblock %}

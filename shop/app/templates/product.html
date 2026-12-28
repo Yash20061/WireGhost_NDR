@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}{{ p.name }} · Copper Kettle Supply{% endblock %}
+{% block content %}
+<a href="/" class="back">← All products</a>
+<article class="product">
+  <div class="tile big" style="--tile: {{ p.colour }}" aria-hidden="true">{{ p.name[0] }}</div>
+  <div>
+    <h1>{{ p.name }}</h1>
+    <p class="price big">{{ p.price_cents | money }}</p>
+    <p>{{ p.blurb }}</p>
+    {% if p.stock > 0 %}
+    <form method="post" action="/cart/add" class="add">
+      <label for="qty">Quantity</label>
+      <input id="qty" name="qty" type="number" min="1" max="{{ [p.stock, 10] | min }}" value="1">
+      <input type="hidden" name="product_id" value="{{ p.id }}">
+      <button class="btn">Add to cart</button>
+    </form>
+    <p class="muted">{{ p.stock }} in stock</p>
+    {% else %}<p class="muted">Sold out</p>{% endif %}
+  </div>
+</article>
+{% endblock %}

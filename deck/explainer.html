@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cloud Network Detection &amp; Response — Team Explainer</title>
+<style>
+@page { size: 1280px 720px; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: #0a0f1a; }
+body { font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; color: #e6edf5; counter-reset: slide; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.slide { width: 1280px; height: 720px; position: relative; overflow: hidden; padding: 44px 60px 70px; background: #0a0f1a; page-break-after: always; break-after: page; counter-increment: slide; display: flex; flex-direction: column; }
+.slide::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 8px; background: #36cfdd; }
+.slide::after { content: counter(slide, decimal-leading-zero); position: absolute; right: 60px; bottom: 26px; font-size: 13px; color: #7f8ea3; }
+.foot { position: absolute; left: 60px; bottom: 26px; font-size: 11px; letter-spacing: .12em; color: #7f8ea3; text-transform: uppercase; }
+.kicker { position: absolute; top: 34px; right: 60px; font-size: 12px; letter-spacing: .16em; color: #36cfdd; font-weight: 600; }
+h1 { font-size: 30px; font-weight: 650; margin: 8px 0 6px; letter-spacing: -.01em; max-width: 1000px; }
+.sub { font-size: 17px; color: #9fb0c6; margin: 0 0 26px; max-width: 1050px; }
+.body { flex: 1; display: flex; flex-direction: column; gap: 20px; min-height: 0; }
+.grid { display: grid; gap: 18px; }
+.g2 { grid-template-columns: 1fr 1fr; } .g3 { grid-template-columns: repeat(3, 1fr); } .g4 { grid-template-columns: repeat(4, 1fr); } .g5 { grid-template-columns: repeat(5, 1fr); } .g6 { grid-template-columns: repeat(6, 1fr); } .g7 { grid-template-columns: repeat(7, 1fr); }
+.card { background: #111c2e; border-radius: 12px; padding: 18px 20px; font-size: 15.5px; line-height: 1.45; color: #d4deea; }
+.card h3 { margin: 0 0 10px; font-size: 17px; font-weight: 650; color: #fff; }
+.card p { margin: 0 0 8px; } .card p:last-child { margin-bottom: 0; }
+.card ul { margin: 0; padding-left: 18px; } .card li { margin: 0 0 5px; }
+.bar { border-left: 5px solid #36cfdd; }
+.blue { border-color: #4f8ff7; } .cyan { border-color: #36cfdd; } .purple { border-color: #b083f7; } .orange { border-color: #ffb14e; } .green { border-color: #3ccf8e; } .red { border-color: #f45f6f; }
+.note { font-size: 15px; color: #b9c6d6; text-align: center; margin-top: auto; padding-top: 6px; }
+.note b { color: #fff; }
+.fix { display: inline-block; font-size: 10.5px; letter-spacing: .1em; font-weight: 700; color: #0a0f1a; background: #ffb14e; border-radius: 4px; padding: 2px 6px; margin-left: 8px; vertical-align: 2px; }
+.muted { color: #8a9ab0; }
+.mono { font-family: "SF Mono", Menlo, Consolas, monospace; }
+.dot { width: 14px; height: 14px; border-radius: 50%; display: inline-block; }
+.pill { display: inline-block; padding: 3px 10px; border-radius: 6px; font-size: 12.5px; font-weight: 700; letter-spacing: .05em; }
+.p-high { background: #f45f6f; color: #fff; } .p-med { background: #ffb14e; color: #0a0f1a; } .p-low { background: #2b3a52; color: #cfd9e6; }
+table { border-collapse: separate; border-spacing: 0 8px; width: 100%; font-size: 15px; }
+th { text-align: left; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: #7f8ea3; font-weight: 600; padding: 0 14px; }
+td { background: #111c2e; padding: 12px 14px; color: #d4deea; vertical-align: top; line-height: 1.4; }
+td:first-child { border-radius: 10px 0 0 10px; color: #fff; font-weight: 600; } td:last-child { border-radius: 0 10px 10px 0; }
+.step { text-align: center; }
+.circle { width: 54px; height: 54px; border-radius: 50%; margin: 0 auto 12px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 18px; color: #0a0f1a; }
+.arrow { color: #36cfdd; font-size: 26px; display: flex; align-items: center; justify-content: center; }
+.node { background: #16233a; border-radius: 10px; padding: 12px 14px; border-left: 5px solid #4f8ff7; font-size: 14px; line-height: 1.4; }
+.node b { display: block; color: #fff; font-size: 15px; margin-bottom: 2px; }
+.zone { border-radius: 12px; padding: 12px; background: #13203a; }
+.zone > .zl { font-size: 11.5px; letter-spacing: .12em; color: #9fb0c6; margin-bottom: 10px; font-weight: 600; }
+</style>
+</head>
+<body>
+
+<!-- 01 TITLE -->
+<section class="slide" style="justify-content:center;">
+  <div style="font-size:13px;letter-spacing:.18em;color:#36cfdd;font-weight:600;">PROJECT TEAM PRESENTATION</div>
+  <h1 style="font-size:58px;line-height:1.08;margin:18px 0 20px;">Cloud Network<br>Detection &amp; Response</h1>
+  <p class="sub" style="font-size:22px;margin-bottom:34px;">Explainable detection of suspicious activity inside an AWS-hosted network</p>
+  <p style="font-size:17px;color:#d4deea;margin:0 0 10px;">Architecture &nbsp;•&nbsp; Attack scenarios &nbsp;•&nbsp; Detection &nbsp;•&nbsp; Response</p>
+  <p style="font-size:15px;color:#8a9ab0;margin:0;">A practical educational prototype built by a team of three</p>
+  <svg style="position:absolute;right:90px;top:150px" width="360" height="420" viewBox="0 0 360 420">
+    <g stroke="#1e3a55" stroke-width="2" fill="none"><path d="M40 60 L150 250 L300 330"/><path d="M150 250 L120 380"/><path d="M200 120 L150 250"/><path d="M270 180 L330 300"/><path d="M200 120 L270 180"/></g>
+    <circle cx="40" cy="60" r="14" fill="#4f8ff7"/><circle cx="200" cy="120" r="14" fill="#36cfdd"/><circle cx="270" cy="180" r="14" fill="#b083f7"/><circle cx="150" cy="250" r="14" fill="#3ccf8e"/><circle cx="330" cy="300" r="14" fill="#ffb14e"/><circle cx="120" cy="380" r="14" fill="#4f8ff7"/><circle cx="300" cy="330" r="10" fill="#f45f6f"/>
+  </svg>
+  <div class="foot">Cloud Network Detection &amp; Response • Team Explainer</div>
+</section>
+
+<!-- 02 OVERVIEW -->
+<section class="slide">
+  <div class="kicker">OVERVIEW</div>
+  <h1>What this presentation will explain</h1>
+  <p class="sub">From the attacker's actions to the administrator's response</p>
+  <div class="body">
+    <div class="grid g3">
+      <div class="card bar blue"><div class="muted">01</div><h3>The problem</h3>Why allowed network traffic can still be dangerous</div>
+      <div class="card bar cyan"><div class="muted">02</div><h3>The environment</h3>AWS network, servers and normal traffic paths</div>
+      <div class="card bar purple"><div class="muted">03</div><h3>Attacks</h3>How attackers move, communicate and steal data</div>
+    </div>
+    <div class="grid g3">
+      <div class="card bar orange"><div class="muted">04</div><h3>Detection</h3>Flow Logs, rules, statistics and optional ML</div>
+      <div class="card bar green"><div class="muted">05</div><h3>Response</h3>Incidents, dashboard, isolation and testing</div>
+      <div class="card bar red"><div class="muted">06</div><h3>Limits &amp; plan</h3>What we can and cannot claim, roadmap and success targets</div>
+    </div>
+  </div>
+  <div class="foot">Cloud Network Detection &amp; Response • Team Explainer</div>
+</section>
+
+<!-- 03 PROBLEM -->
+<section class="slide">
+  <div class="kicker">WHY NDR</div>
+  <h1>The problem: permitted traffic is not always safe</h1>
+  <p class="sub">A firewall can allow a connection that later turns out to be suspicious</p>
+  <div class="body">
+    <div class="grid g3">
+      <div class="card bar green"><h3>Expected activity</h3><ul><li>Customer → Web server</li><li>Web server → App server</li><li>App server → Database</li></ul><p style="margin-top:10px">These connections are required for the shop to work.</p></div>
+      <div class="card bar red"><h3>Suspicious activity</h3><p>A compromised web server connects directly to the database, pulls a large amount of data, then sends it to a destination outside the network.</p><p>Every step can pass through rules that were opened for legitimate reasons.</p></div>
+      <div class="card bar orange"><h3>The visibility gap</h3><p>Firewall rules show what is <i>allowed</i>. They do not tell you whether allowed traffic is behaving normally, or link several small events into one story.</p></div>
+    </div>
+  </div>
+  <p class="note">NDR adds continuous network-behaviour monitoring, investigation context and response support.</p>
+  <div class="foot">Cloud Network Detection &amp; Response • Team Explainer</div>
+</section>
+
+<!-- 04 CONCEPT -->
+<section class="slide">
+  <div class="kicker">CONCEPT</div>
+  <h1>What is Network Detection and Response (NDR)?</h1>
+  <p class="sub">NDR monitors network activity to find suspicious behaviour and help investigate it</p>
+  <div class="body">
+    <div class="grid g4">
+      <div class="card bar blue"><h3>Observe</h3>Network metadata / telemetry</div>
+      <div class="card bar purple"><h3>Analyse</h3>Rules, baselines, ML</div>
+      <div class="card bar orange"><h3>Correlate</h3>Connect related alerts</div>
+      <div class="card bar green"><h3>Respond</h3>Investigate / contain</div>
+    </div>
+    <div class="grid g2" style="margin-top:14px">
+      <div class="card"><h3>NDR answers</h3><ul><li>Who communicated with whom?</li><li>Was the behaviour expected?</li><li>What else happened before or after?</li></ul></div>
+      <div class="card bar cyan"><h3>Our project goal</h3><p>Turn difficult-to-read network records into explainable alerts, linked incidents and controlled, human-approved response.</p></div>
+    </div>
+  </div>
+  <div class="foot">Cloud Network Detection &amp; Response • Team Explainer</div>
+</section>
+
+<!-- 05 CONTROLS -->
+<section class="slide">
+  <div class="kicker">CONCEPT</div>
+  <h1>Security controls have different jobs</h1>
+  <p class="sub">NDR complements existing controls; it does not replace them</p>
+  <div class="body">
+    <div class="grid g3">
+      <div class="card bar blue"><h3>Firewall</h3><p>Controls traffic using rules.</p><p class="muted">Example: allow HTTPS from customers to the web server; block other inbound ports.</p></div>
+      <div class="card bar orange"><h3>IDS</h3><p>Inspects monitored activity and raises alerts when signatures or detection rules match.</p><p class="muted">Example: alert on a known exploit pattern in traffic.</p></div>
+      <div class="card bar green"><h3>NDR</h3><p>Analyses network behaviour over time, connects related signals into incidents and supports investigation and response.</p><p class="muted">Example: unusual Web → DB access followed by an outbound transfer.</p></div>
+    </div>
+  </div>
+  <p class="note">A firewall controls access. IDS detects suspicious events. NDR builds behaviour and incident context. <span class="muted">(Full comparison: slide 32)</span></p>
+  <div class="foot">Cloud Network Detection &amp; Response • Team Explainer</div>
+</section>
+
+<!-- 06 SCOPE -->
+<section class="slide">
+  <div class="kicker">SCOPE</div>
+  <h1>What we are building</h1>
+  <p class="sub">A cloud-hosted shop network with an explainable monitoring and response layer</p>
+  <div class="body">
+    <div class="grid g3">
+      <div class="card bar blue"><h3>AWS shop environment</h3>Web • App • Database • Admin • Test host • External receiver</div>
+      <div class="card bar purple"><h3>NDR processing</h3>Flow Logs • Python • Rules • Statistics • optional ML<br><span class="muted">Runs on a separate monitoring host</span></div>
+      <div class="card bar green"><h3>Analyst interface</h3>Login • Alerts • Evidence • Incident timeline • Response</div>
+    </div>
+    <div class="card" style="margin-top:8px">
+      <ul style="font-size:16.5px;line-height:1.7">
+        <li>Detect unusual communication and policy violations.</li>
+        <li>Combine related alerts into one incident.</li>
+        <li>Explain why an event was flagged using supporting evidence.</li>
+        <li>Allow a signed-in administrator to approve isolation and restore access, with every action audited.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot">Cloud Network Detection &amp; Response • Team Explainer</div>
+</section>
+
+<!-- 07 TOPOLOGY -->
+<section class="slide">
+  <div class="kicker">ARCHITECTURE</div>
+  <h1>AWS lab topology: the environment we monitor <span class="fix">UPDATED</span></h1>
+  <p class="sub" style="margin-bottom:16px">Keep the first implementation small, controlled and repeatable</p>
+  <div class="body" style="flex-direction:row;gap:18px">
+    <div class="zone" style="flex:1;background:#172a44;padding:14px">
+      <div class="zl">AWS VPC • 10.0.0.0/16</div>
+      <div class="grid g2" style="gap:12px">
+        <div class="zone"><div class="zl">PUBLIC SUBNET • 10.0.1.0/24</div>
+          <div class="node" style="margin-bottom:10px"><b>Web / Nginx</b>10.0.1.10 • TCP 80/443 from internet</div>
+          <div class="node green"><b>Admin host</b>10.0.1.20 • SSH from team IPs only</div></div>
+        <div class="zone"><div class="zl">PRIVATE SUBNET • 10.0.2.0/24 (no internet route)</div>
+          <div class="node purple" style="margin-bottom:10px"><b>Application / FastAPI</b>10.0.2.10 • TCP 8000 from Web</div>
+          <div class="node orange"><b>Database / PostgreSQL</b>10.0.2.20 • TCP 5432 from App<br><span style="color:#ffb14e">Lab flaw: also allows 5432 from Web</span></div></div>
+        <div class="zone"><div class="zl">TEST SUBNET • 10.0.3.0/24</div>
+          <div class="node red"><b>Test machine</b>10.0.3.10 • customer traffic, port scans, internal attacker</div></div>
+        <div class="zone"><div class="zl">MONITORING SUBNET • 10.0.4.0/24</div>
+          <div class="node cyan"><b>NDR host</b>10.0.4.10 • parser, detection, PostgreSQL, dashboard<br>Kept separate from the shop it monitors</div></div>
+      </div>
+    </div>
+    <div style="width:300px;display:flex;flex-direction:column;gap:12px">
+      <div class="node red" style="background:#111c2e"><b>External receiver</b>Small server we own, <u>outside</u> the VPC. Target for simulated C2 beacons and data uploads.</div>
+      <div class="card" style="font-size:14px"><h3 style="font-size:15px">Why it is needed</h3>The test machine is inside 10.0.0.0/16, so traffic to it is internal. "External" detections need a destination outside the VPC.</div>
+      <div class="card" style="font-size:14px">All testing stays inside infrastructure we own.</div>
+    </div>
+  </div>
+  <div class="foot">Cloud Network Detection &amp; Response • Team Explainer</div>
+</section>
+
+<!-- 08 NORMAL TRAFFIC -->
+<section class="slide">
+  <div class="kicker">ARCHITECTURE</div>
+  <h1>Normal traffic: what should happen</h1>
+  <p class="sub">Define expected communication before trying to detect abnormal communication</p>
+  <div class="body">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;padding:10px 30px 0">
+      <div class="step" style="width:170px"><div class="circle" style="background:#4f8ff7;width:76px;height:76px"></div><b>Customer</b><div class="muted">Internet</div></div>
+      <div class="arrow" style="margin-top:22px">→<span style="font-size:13px;color:#9fb0c6;margin-left:6px">HTTPS 443</span></div>
+      <div class="step" style="width:170px"><div class="circle" style="background:#36cfdd;width:76px;height:76px"></div><b>Web</b><div class="muted">10.0.1.10</div></div>
+      <div class="arrow" style="margin-top:22px">→<span style="font-size:13px;color:#9fb0c6;margin-left:6px">TCP 8000</span></div>
+      <div class="step" style="width:170px"><div class="circle" style="background:#b083f7;width:76px;height:76px"></div><b>App</b><div class="muted">10.0.2.10</div></div>
+      <div class="arrow" style="margin-top:22px">→<span style="font-size:13px;color:#9fb0c6;margin-left:6px">TCP 5432</span></div>
+      <div class="step" style="width:170px"><div class="circle" style="background:#ffb14e;width:76px;height:76px"></div><b>Database</b><div class="muted">10.0.2.20</div></div>
+    </div>
+    <div class="grid g3" style="margin-top:10px">
+      <div class="card bar green"><h3>Allowed paths</h3>Customer → Web → App → Database<br>Admin → any host on SSH 22</div>
+      <div class="card bar orange"><h3>Important policy</h3>Database should not accept direct connections from the public web server.</div>
+      <div class="card bar cyan"><h3>Reply traffic <span class="fix">NEW</span></h3>Every connection also logs a reply flow in the opposite direction (e.g. DB:5432 → App:ephemeral). Detection must judge the <b>initiator</b>, not every flow.</div>
+    </div>
+  </div>
+  <div class="foot">Cloud Network Detection &amp; Response • Team Explainer</div>
+</section>
+
+<!-- 09 ATTACK STORY -->
+<section class="slide">
+  <div class="kicker">ATTACK STORY</div>
+  <h1>How an attacker may move through a network</h1>
+  <p class="sub">An intrusion is usually a sequence of actions, not one isolated event</p>
+  <div class="body">
+    <div class="grid g6" style="gap:14px;margin-top:10px">
+      <div class="step"><div class="circle" style="background:#f45f6f">1</div><h3 style="font-size:16px;margin:0 0 6px">Initial foothold</h3><div class="card" style="font-size:14px;padding:12px">A user or exposed service is compromised</div></div>
+      <div class="step"><div class="circle" style="background:#ffb14e">2</div><h3 style="font-size:16px;margin:0 0 6px">Command &amp; control</h3><div class="card" style="font-size:14px;padding:12px">Compromised host contacts attacker infrastructure</div></div>
+      <div class="step"><div class="circle" style="background:#b083f7">3</div><h3 style="font-size:16px;margin:0 0 6px">Discovery</h3><div class="card" style="font-size:14px;padding:12px">Attacker learns about hosts, accounts and services</div></div>
+      <div class="step"><div class="circle" style="background:#4f8ff7">4</div><h3 style="font-size:16px;margin:0 0 6px">Lateral movement</h3><div class="card" style="font-size:14px;padding:12px">Attacker connects to other internal systems</div></div>
+      <div class="step"><div class="circle" style="background:#36cfdd">5</div><h3 style="font-size:16px;margin:0 0 6px">Data access</h3><div class="card" style="font-size:14px;padding:12px">Sensitive files or databases are accessed</div></div>
+      <div class="step"><div class="circle" style="background:#3ccf8e">6</div><h3 style="font-size:16px;margin:0 0 6px">Exfiltration / impact</h3><div class="card" style="font-size:14px;padding:12px">Data leaves the network; files may be encrypted</div></div>
+    </div>
+  </div>
+  <p class="note">NDR looks for observable network evidence at multiple stages. It may not see every step — step 1 is usually invisible in Flow Logs.</p>
+  <div class="foot">Cloud Network Detection &amp; Response • Team Explainer</div>
+</section>
+
+<!-- 10 PORT SCAN -->
+<section class="slide">
+  <div class="kicker">ATTACKS</div>
+  <h1>Attack 1: port scanning / service discovery</h1>
+  <p class="sub">Attacker behaviour → network evidence → detection</p>
+  <div class="body" style="flex-direction:row;gap:20px">
+    <div class="card bar red" style="flex:1"><h3>What attacker does</h3><p>The test host probes many ports on a target to learn which services respond.</p><p class="muted">Example: repeated connection attempts to different TCP ports on the web host.</p></div>
+    <div style="width:300px;text-align:center">
+      <div style="font-size:14px;color:#9fb0c6;margin-bottom:12px">Many destination ports in a short window</div>
+      <div class="grid g4" style="gap:8px" id="ports">
+        <div class="card mono" style="padding:10px 0;background:#f45f6f;color:#fff">22</div><div class="card mono" style="padding:10px 0">80</div><div class="card mono" style="padding:10px 0">443</div><div class="card mono" style="padding:10px 0;background:#f45f6f;color:#fff">3306</div>
+        <div class="card mono" style="padding:10px 0;background:#f45f6f;color:#fff">5432</div><div class="card mono" style="padding:10px 0">8080</div><div class="card mono" style="padding:10px 0;background:#f45f6f;color:#fff">21</div><div class="card mono" style="padding:10px 0;background:#f45f6f;color:#fff">23</div>
+        <div class="card mono" style="padding:10px 0">25</div><div class="card mono" style="padding:10px 0;background:#f45f6f;color:#fff">445</div><div class="card mono" style="padding:10px 0">8000</div><div class="card mono" style="padding:10px 0;background:#f45f6f;color:#fff">9000</div>
+      </div>
+      <div style="font-size:12.5px;color:#8a9ab0;margin-top:10px">Red = REJECT (port closed or blocked)</div>
+    </div>
+    <div class="card bar green" style="flex:1.2"><h3>How NDR detects it</h3><ul>
+      <li>Aggregate by source, destination and 5-minute window.</li>
+      <li>Rule: <b>more than 20 distinct destination ports on one target in 5 minutes</b>.</li>
+      <li>Count only flows the source <b>initiated</b>; ignore reply flows to ephemeral ports (≥ 32768), or a busy web server looks like a scanner. <span class="fix">FIX</span></li>
+      <li>Check both ACCEPT and REJECT records.</li></ul></div>
+  </div>
+  <p class="note">Limitation: Flow Logs may not show every probe; the aggregation interval (use 1 minute) and logging configuration affect visibility.</p>
+  <div class="foot">Cloud Network Detection &amp; Response • Team Explainer</div>
+</section>
+
+<!-- 11 C2 -->
+<section class="slide">
+  <div class="kicker">ATTACKS</div>
+  <h1>Attack 2: command-and-control (C2)</h1>
+  <p class="sub">A compromised host periodically communicates with an external controller</p>
+  <div class="body">
+    <div style="display:flex;align-items:center;gap:20px">
+      <div class="card bar red" style="width:260px"><h3>Compromised host</h3>Inside the VPC</div>
+      <div style="flex:1;text-align:center;color:#9fb0c6;font-size:14px">Repeated outbound connections (beacon-like pattern)
+        <div style="display:flex;justify-content:space-between;margin-top:10px;color:#36cfdd;font-size:20px"><span>→</span><span>→</span><span>→</span><span>→</span><span>→</span><span>→</span><span>→</span></div>
+        <div class="mono" style="font-size:12px;margin-top:4px">every ~60 s</div></div>
+      <div class="card bar orange" style="width:260px"><h3>External receiver</h3>Attacker role — a server we own</div>
+    </div>
+    <div class="grid g4">
+      <div class="card"><h3>Attacker's goal</h3>Receive commands and send results while blending into normal web traffic.</div>
+      <div class="card"><h3>NDR indicators</h3>Regular timing, a new external destination, outbound traffic from a host that should not initiate any.</div>
+      <div class="card bar green"><h3>Our rule <span class="fix">NEW</span></h3>≥ 10 connections from one host to the same new external IP in 1 hour, with low variation in the gaps → MED, 20 pts.</div>
+      <div class="card bar orange"><h3>Our detection limit</h3>Flow metadata can flag a suspicious pattern, but cannot prove the traffic is C2. Software update checks also beacon.</div>
+    </div>
+  </div>
+  <div class="foot">Cloud Network Detection &amp; Response • Team Explainer</div>
+</section>
+
+<!-- 12 LATERAL -->
+<section class="slide">
+  <div class="kicker">ATTACKS</div>
+  <h1>Attack 3: lateral movement <span class="fix">FIXED EXAMPLE</span></h1>
+  <p class="sub">After compromising one machine, the attacker tries to reach another</p>
+  <div class="body">
+    <div style="display:flex;align-items:center;gap:14px">
+      <div class="card bar red" style="width:250px"><h3>Compromised Web</h3>10.0.1.10</div>
+      <div style="flex:1;text-align:center"><div style="font-size:13px;color:#f45f6f;font-weight:600">SSH 22 • unexpected</div><div class="arrow" style="color:#f45f6f">→</div></div>
+      <div class="card bar purple" style="width:250px"><h3>App server</h3>10.0.2.10</div>
+      <div style="flex:1;text-align:center"><div style="font-size:13px;color:#f45f6f;font-weight:600">SSH 22 • unexpected</div><div class="arrow" style="color:#f45f6f">→</div></div>
+      <div class="card bar orange" style="width:250px"><h3>Database</h3>10.0.2.20</div>
+    </div>
+    <p style="margin:0;font-size:14px;color:#9fb0c6;text-align:center">Web → App on <b>TCP 8000</b> is normal. The same hosts talking on <b>SSH 22</b> is not: only the Admin host should SSH into servers.</p>
+    <div class="grid g3">
+      <div class="card"><h3>Attacker's goal</h3>Move from the first compromised host to more valuable internal systems.</div>
+      <div class="card bar green"><h3>NDR detection</h3>Compare initiator → destination → port against the approved communication matrix. Any pair not on the list raises an alert.</div>
+      <div class="card"><h3>Extra evidence</h3>Linux SSH authentication logs can confirm whether a login attempt succeeded or failed.</div>
+    </div>
+  </div>
+  <div class="foot">Cloud Network Detection &amp; Response • Team Explainer</div>
+</section>
+
+<!-- 13 DB ACCESS -->
+<section class="slide">
+  <div class="kicker">ATTACKS</div>
+  <h1>Attack 4: unauthorized database access</h1>
+  <p class="sub">Our deliberately planted lab misconfiguration creates a clear detection case</p>
+  <div class="body">
+    <div class="grid g2">
+      <div class="card bar green" style="font-size:17px;line-height:1.8"><h3>Expected path</h3>Web server<br><span style="color:#36cfdd">↓ TCP 8000</span><br>Application server<br><span style="color:#36cfdd">↓ TCP 5432</span><br>Database</div>
+      <div class="card bar red" style="font-size:17px;line-height:1.8"><h3>Suspicious path</h3>Web server<br><span style="color:#f45f6f">━━━━ TCP 5432 ━━━━→</span><br>Database directly<br><span class="muted" style="font-size:15px">This bypasses the application tier. The web server is the initiator: it connects to destination port 5432 from an ephemeral source port.</span></div>
+    </div>
+  </div>
+  <p class="note"><b>Detection:</b> initiator role = Web, destination role = Database, port = 5432, path not in policy → <span class="pill p-high">HIGH</span> alert, 40 pts.</p>
+  <div class="foot">Cloud Network Detection &amp; Response • Team Explainer</div>
+</section>
+
+<!-- 14 EXFIL -->
+<section class="slide">
+  <div class="kicker">ATTACKS</div>
+  <h1>Attack 5: data exfiltration <span class="fix">FIXED PATH</span></h1>
+  <p class="sub">The attacker attempts to move data from an internal system to an external destination</p>
+  <div class="body">
+    <div style="display:flex;align-items:center;gap:12px">
+      <div class="card bar orange" style="width:230px"><h3>Database</h3>Sensitive data<br><span class="muted">No internet route</span></div>
+      <div style="flex:1;text-align:center;font-size:13px;color:#9fb0c6">① large reply flow<br>DB:5432 → Web<div class="arrow">→</div></div>
+      <div class="card bar red" style="width:230px"><h3>Compromised Web</h3>Staging host<br><span class="muted">Has an internet route</span></div>
+      <div style="flex:1;text-align:center;font-size:13px;color:#9fb0c6">② large outbound upload<br>Web → external<div class="arrow" style="color:#f45f6f">→</div></div>
+      <div class="card bar red" style="width:230px"><h3>External receiver</h3>Unfamiliar IP / service<br><span class="muted">Server we own</span></div>
+    </div>
+    <div class="grid g3">
+      <div class="card"><h3>What attacker does</h3>Pulls data from the database through the web server, then sends it outside the environment.</div>
+      <div class="card bar green"><h3>NDR indicators</h3>Bytes leaving the VPC, a new destination, unusual timing and deviation from the host's baseline. Step ① adds internal evidence.</div>
+      <div class="card bar orange"><h3>Important caveat</h3>High volume alone is not proof. Backups, updates and demand spikes can look similar.</div>
+    </div>
+  </div>
+  <div class="foot">Cloud Network Detection &amp; Response • Team Explainer</div>
+</section>
+
+<!-- 15 RANSOMWARE -->
+<section class="slide">
+  <div class="kicker">ATTACKS</div>
+  <h1>Attack 6: ransomware-related network activity</h1>
+  <p class="sub">NDR may detect supporting network behaviour before encryption; Flow Logs do not see file encryption</p>
+  <div class="body">
+    <div class="grid g5" style="gap:14px">
+      <div class="card step"><div class="circle" style="background:#ffb14e;width:40px;height:40px"></div><h3>C2</h3>External beacon</div>
+      <div class="card step"><div class="circle" style="background:#b083f7;width:40px;height:40px"></div><h3>Move</h3>Internal host access</div>
+      <div class="card step"><div class="circle" style="background:#4f8ff7;width:40px;height:40px"></div><h3>Tools</h3>Remote admin tools</div>
+      <div class="card step"><div class="circle" style="background:#f45f6f;width:40px;height:40px"></div><h3>Steal</h3>Outbound data</div>
+      <div class="card step" style="opacity:.55"><div class="circle" style="background:#3ccf8e;width:40px;height:40px"></div><h3>Encrypt</h3>File impact — not visible</div>
+    </div>
+    <div class="grid g2">
+      <div class="card bar green"><h3>What our prototype can flag</h3>Unusual external connections, unexpected internal paths and unusual outbound volume — the steps that come before encryption.</div>
+      <div class="card bar orange"><h3>What it cannot prove</h3>It cannot see file encryption or decrypt protected protocols from VPC Flow Logs alone.</div>
+    </div>
+  </div>
+  <p class="note">This scenario is for discussion only; we demonstrate the earlier stages through attacks 2–5.</p>
+  <div class="foot">Cloud Network Detection &amp; Response • Team Explainer</div>
+</section>
+
+<!-- 16 DATA -->
+<section class="slide">
+  <div class="kicker">DATA</div>
+  <h1>What data does the NDR system need?</h1>
+  <p class="sub">Start with Flow Logs; add other telemetry only where a detection requires it</p>
+  <div class="body">
+    <div class="grid g3">
+      <div class="card bar blue"><h3>VPC Flow Logs (core)</h3><ul><li>Source / destination IP and port</li><li>Protocol, bytes, packets</li><li>ACCEPT / REJECT</li><li>Time and network interface</li><li><b>tcp-flags</b> and <b>flow-direction</b> (custom format) <span class="fix">NEW</span></li></ul><p style="margin-top:8px" class="muted">Best for: communication paths, volumes and frequency.</p></div>
+      <div class="card bar purple"><h3>DNS / application logs</h3><ul><li>DNS query and response</li><li>HTTP request metadata</li><li>Request rate and status</li><li>Application user/session context</li></ul><p style="margin-top:8px" class="muted">Best for: destination context and demand spikes.</p></div>
+      <div class="card bar green"><h3>Host logs</h3><ul><li>SSH authentication</li><li>System events</li><li>Process / service activity</li></ul><p style="margin-top:8px" class="muted">Best for: whether a login succeeded and what happened on the host.</p></div>
+    </div>
+  </div>
+  <p class="note">Flow Logs are metadata, not packet capture: they do not contain page content, passwords or transferred files. Set aggregation to <b>1 minute</b> (default is 10).</p>
+  <div class="foot">Cloud Network Detection &amp; Response • Team Explainer</div>
+</section>
+
+<!-- 17 PIPELINE -->
+<section class="slide">
+  <div class="kicker">PIPELINE</div>
+  <h1>End-to-end data pipeline</h1>
+  <p class="sub">How a network record becomes an alert in the dashboard</p>
+  <div class="body">
+    <div style="display:flex;gap:10px;align-items:stretch">
+      <div class="card bar blue" style="flex:1"><h3>AWS VPC</h3>Flow Logs</div><div class="arrow">→</div>
+      <div class="card bar cyan" style="flex:1"><h3>S3</h3>Log storage</div><div class="arrow">→</div>
+      <div class="card bar purple" style="flex:1"><h3>Python</h3>Parse + clean</div><div class="arrow">→</div>
+      <div class="card bar orange" style="flex:1"><h3>Detection</h3>Rules + stats (+ ML)</div><div class="arrow">→</div>
+      <div class="card bar green" style="flex:1"><h3>PostgreSQL</h3>Events + incidents</div><div class="arrow">→</div>
+      <div class="card bar blue" style="flex:1"><h3>FastAPI / React</h3>Dashboard</div>
+    </div>
+    <div class="grid g3">
+      <div class="card"><h3>Ingestion responsibilities</h3>Read new S3 objects, parse records, normalize fields, determine the initiator of each flow, deduplicate and track processed files.</div>
+      <div class="card"><h3>Detection responsibilities</h3>Evaluate each time window, create evidence-backed alerts, correlate related alerts into incidents and score them.</div>
+      <div class="card bar orange"><h3>Expected delay <span class="fix">NEW</span></h3>Not real time: 1-minute aggregation plus S3 delivery adds several minutes. Re-check recent windows for late records. Keep a recorded replay for the live demo.</div>
+    </div>
+  </div>
+  <div class="foot">Cloud Network Detection &amp; Response • Team Explainer</div>
+</section>
+
+<!-- 18 FLOW LOG EXAMPLE -->
+<section class="slide">
+  <div class="kicker">PIPELINE</div>
+  <h1>VPC Flow Logs: what they tell us <span class="fix">FIXED DIRECTION</span></h1>
+  <p class="sub">One TCP connection produces two records — one per direction</p>
+  <div class="body">
+    <table class="mono" style="font-size:14.5px">
+      <tr><th style="font-family:-apple-system,Arial">Record</th><th>srcaddr</th><th>dstaddr</th><th>srcport</th><th>dstport</th><th>protocol</th><th>bytes</th><th>action</th></tr>
+      <tr><td style="font-family:-apple-system,Arial">① Request</td><td>10.0.1.10</td><td>10.0.2.20</td><td>49822</td><td>5432</td><td>6 (TCP)</td><td>48,200</td><td>ACCEPT</td></tr>
+      <tr><td style="font-family:-apple-system,Arial">② Reply</td><td>10.0.2.20</td><td>10.0.1.10</td><td>5432</td><td>49822</td><td>6 (TCP)</td><td style="color:#f45f6f;font-weight:700">204,800,000</td><td>ACCEPT</td></tr>
+    </table>
+    <div class="grid g2">
+      <div class="card bar green"><h3>What we can infer</h3>Web host 10.0.1.10 opened a connection to the database on TCP 5432 (it used an ephemeral source port, so it is the initiator). About 205 MB then flowed <b>from the database back to the web host</b>.</div>
+      <div class="card bar orange"><h3>What we cannot infer</h3>We cannot see SQL queries, credentials or packet payload, or prove which data or file was transferred.</div>
+    </div>
+  </div>
+  <p class="note">Example values are illustrative, not a real captured event. Data stolen from a server shows up in the reply flow.</p>
+  <div class="foot">Cloud Network Detection &amp; Response • Team Explainer</div>
+</section>
+
+<!-- 19 FEATURES -->
+<section class="slide">
+  <div class="kicker">DETECTION</div>
+  <h1>Feature extraction: prepare traffic for detection</h1>
+  <p class="sub">Aggregate records into per-host time windows, for example every 5 minutes</p>
+  <div class="body">
+    <div class="grid g3">
+      <div class="card bar blue"><h3>Volume</h3>Inbound bytes • outbound bytes</div>
+      <div class="card bar cyan"><h3>Frequency</h3>Flows initiated • connection attempts • rejects</div>
+      <div class="card bar purple"><h3>Destinations</h3>Unique destination IPs • ports</div>
+      <div class="card bar orange"><h3>Direction</h3>Internal vs external • initiated vs reply</div>
+      <div class="card bar red"><h3>Behaviour</h3>New destinations • allowed-path violations</div>
+      <div class="card bar green"><h3>Context</h3>Host role • time of day • known maintenance window</div>
+    </div>
+  </div>
+  <p class="note">One row = one host (or host role) during one time window, with numerical features.</p>
+  <div class="foot">Cloud Network Detection &amp; Response • Team Explainer</div>
+</section>
+
+<!-- 20 RULES -->
+<section class="slide">
+  <div class="kicker">DETECTION</div>
+  <h1>Detection layer 1: explicit rules <span class="fix">UPDATED SCORING</span></h1>
+  <p class="sub">Rules catch known suspicious patterns and clear policy violations</p>
+  <div class="body" style="gap:10px">
+    <table>
+      <tr><th>Rule</th><th>Condition</th><th>Alert severity</th><th>Points</th></tr>
+      <tr><td>Port scan</td><td>More than 20 distinct destination ports on one target in 5 minutes (initiated flows only)</td><td><span class="pill p-med">MED</span></td><td>20</td></tr>
+      <tr><td>Unexpected path</td><td>Initiator → destination → port not in the policy matrix (e.g. Web → DB on 5432, Web → App on 22)</td><td><span class="pill p-high">HIGH</span></td><td>40</td></tr>
+      <tr><td>Large internal transfer</td><td>Between two internal hosts: more than 10× role baseline AND more than 50 MB in a window</td><td><span class="pill p-med">MED</span></td><td>30</td></tr>
+      <tr><td>External upload</td><td>Leaving the VPC: more than 10× host baseline AND more than 50 MB to an external destination</td><td><span class="pill p-high">HIGH</span></td><td>30</td></tr>
+      <tr><td>Beacon</td><td>≥ 10 regular connections to the same new external IP in 1 hour</td><td><span class="pill p-med">MED</span></td><td>20</td></tr>
+    </table>
+  </div>
+  <p class="note" style="margin-top:6px">The two transfer rules cover different flows (internal vs leaving the VPC), so one upload is never scored twice. Thresholds are starting values; tune them with normal and attack traffic.</p>
+  <div class="foot">Cloud Network Detection &amp; Response • Team Explainer</div>
+</section>
+
+<!-- 21 BASELINES -->
+<section class="slide">
+  <div class="kicker">DETECTION</div>
+  <h1>Detection layer 2: statistical baselines</h1>
+  <p class="sub">Learn what is normal for each server role instead of using one threshold for everything</p>
+  <div class="body" style="flex-direction:row;gap:30px">
+    <div style="flex:1.3;position:relative">
+      <div style="font-size:14px;color:#9fb0c6;margin-bottom:10px">Illustrative outbound volume over time</div>
+      <div style="position:relative;height:330px;display:flex;align-items:flex-end;gap:18px;padding:0 10px;border-bottom:1px solid #2b3a52">
+        <div style="position:absolute;left:0;right:0;bottom:92px;border-top:2px dashed #ffb14e"></div>
+        <div style="position:absolute;right:6px;bottom:98px;font-size:13px;color:#ffb14e">Baseline (median)</div>
+        <div style="position:absolute;left:0;right:0;bottom:150px;border-top:1px dashed #f45f6f"></div>
+        <div style="position:absolute;right:6px;bottom:156px;font-size:13px;color:#f45f6f">Alert threshold (p99)</div>
+        <div style="flex:1;height:80px;background:#4f8ff7;border-radius:6px 6px 0 0"></div><div style="flex:1;height:105px;background:#4f8ff7;border-radius:6px 6px 0 0"></div><div style="flex:1;height:88px;background:#4f8ff7;border-radius:6px 6px 0 0"></div><div style="flex:1;height:115px;background:#4f8ff7;border-radius:6px 6px 0 0"></div><div style="flex:1;height:95px;background:#4f8ff7;border-radius:6px 6px 0 0"></div><div style="flex:1;height:120px;background:#4f8ff7;border-radius:6px 6px 0 0"></div><div style="flex:1;height:300px;background:#f45f6f;border-radius:6px 6px 0 0"></div><div style="flex:1;height:105px;background:#4f8ff7;border-radius:6px 6px 0 0"></div><div style="flex:1;height:90px;background:#4f8ff7;border-radius:6px 6px 0 0"></div>
+      </div>
+    </div>
+    <div class="card bar orange" style="flex:1"><h3>How it works</h3><ol style="margin:0;padding-left:20px;line-height:1.7"><li>Build a baseline per server role.</li><li>Track typical bytes and flow counts.</li><li>Compare new windows with history.</li><li>Flag large deviations for review.</li></ol><p style="margin-top:12px">Use median / percentiles for robust thresholds. Collect at least a week of normal traffic first, including busy periods and backups.</p></div>
+  </div>
+  <p class="note">A spike is an anomaly — not proof of an attack.</p>
+  <div class="foot">Cloud Network Detection &amp; Response • Team Explainer</div>
+</section>
+
+<!-- 22 ML -->
+<section class="slide">
+  <div class="kicker">DETECTION</div>
+  <h1>Detection layer 3: basic machine learning <span class="fix">OPTIONAL</span></h1>
+  <p class="sub">Use Isolation Forest to find unusual combinations of traffic features</p>
+  <div class="body" style="flex-direction:row;gap:30px">
+    <div style="flex:1">
+      <div style="font-size:14px;color:#9fb0c6;margin-bottom:6px">Illustrative feature space: connection count vs outbound bytes</div>
+      <svg width="100%" height="330" viewBox="0 0 500 330">
+        <line x1="40" y1="10" x2="40" y2="300" stroke="#5a6b82"/><line x1="40" y1="300" x2="490" y2="300" stroke="#5a6b82"/>
+        <text x="265" y="325" fill="#9fb0c6" font-size="13" text-anchor="middle">Connection count →</text>
+        <text x="14" y="160" fill="#9fb0c6" font-size="13" transform="rotate(-90 14 160)" text-anchor="middle">Outbound bytes →</text>
+        <g fill="#4f8ff7">
+          <circle cx="80" cy="250" r="5"/><circle cx="95" cy="235" r="5"/><circle cx="110" cy="260" r="5"/><circle cx="125" cy="240" r="5"/><circle cx="140" cy="270" r="5"/><circle cx="155" cy="245" r="5"/><circle cx="170" cy="255" r="5"/><circle cx="185" cy="232" r="5"/><circle cx="200" cy="262" r="5"/><circle cx="215" cy="242" r="5"/><circle cx="230" cy="258" r="5"/><circle cx="245" cy="236" r="5"/><circle cx="260" cy="268" r="5"/><circle cx="275" cy="244" r="5"/><circle cx="290" cy="252" r="5"/><circle cx="305" cy="230" r="5"/><circle cx="320" cy="262" r="5"/><circle cx="335" cy="240" r="5"/><circle cx="350" cy="256" r="5"/><circle cx="365" cy="234" r="5"/><circle cx="120" cy="225" r="5"/><circle cx="210" cy="275" r="5"/><circle cx="300" cy="275" r="5"/><circle cx="340" cy="222" r="5"/>
+        </g>
+        <g fill="#f45f6f"><circle cx="420" cy="40" r="8"/><circle cx="455" cy="70" r="8"/><circle cx="150" cy="60" r="8"/></g>
+      </svg>
+    </div>
+    <div class="card bar purple" style="flex:1.1;font-size:15px"><h3>Training approach</h3><ol style="margin:0;padding-left:20px;line-height:1.55"><li>Collect representative normal traffic: low demand, busy periods and backups.</li><li>Convert it into per-host 5-minute feature rows.</li><li>Fit Isolation Forest on normal examples.</li><li>Test on separate normal and simulated attack windows.</li><li>Tune the threshold and inspect false positives.</li></ol>
+      <p style="margin-top:12px"><b>Role in scoring:</b> an ML anomaly adds 15 pts as supporting evidence only. It never creates an incident on its own.</p>
+      <p><b>Evaluate it:</b> compare detection with and without ML. With five hosts, rules may already be enough.</p></div>
+  </div>
+  <p class="note" style="margin-top:0">The model learns what is unusual; it does not understand intent or prove malicious activity.</p>
+  <div class="foot">Cloud Network Detection &amp; Response • Team Explainer</div>
+</section>
+
+<!-- 23 LAYERS -->
+<section class="slide">
+  <div class="kicker">DETECTION</div>
+  <h1>How the three detection layers work together</h1>
+  <p class="sub">No single score should decide that an incident is malicious</p>
+  <div class="body" style="flex-direction:row;align-items:center;gap:20px">
+    <div style="width:300px;display:flex;flex-direction:column;gap:14px">
+      <div class="card bar blue"><h3>Rules</h3>Known suspicious patterns</div>
+      <div class="card bar orange"><h3>Statistics</h3>Deviation from baseline</div>
+      <div class="card bar purple"><h3>Machine learning (optional)</h3>Unusual feature combinations</div>
+    </div>
+    <div class="arrow" style="font-size:40px">→</div>
+    <div class="card bar cyan" style="flex:1"><h3>Correlation</h3>Group alerts that share a host or destination within 30 minutes, and add context such as host role and maintenance windows.</div>
+    <div class="arrow" style="font-size:40px">→</div>
+    <div class="card bar green" style="flex:1"><h3>Incident priority</h3>Incident score = sum of its alerts' points.<br>0–39 LOW • 40–69 MED • 70+ HIGH<br><span class="muted">Each alert keeps its own severity.</span></div>
+  </div>
+  <p class="note">Example: unusual path + high outbound bytes + new external destination = stronger combined evidence.</p>
+  <div class="foot">Cloud Network Detection &amp; Response • Team Explainer</div>
+</section>
+
+<!-- 24 CORRELATION -->
+<section class="slide">
+  <div class="kicker">DETECTION</div>
+  <h1>From separate alerts to one incident</h1>
+  <p class="sub">Correlate alerts that share hosts, destinations or a short time window</p>
+  <div class="body">
+    <div style="position:relative;display:flex;justify-content:space-around;padding-top:20px">
+      <div style="position:absolute;left:8%;right:8%;top:86px;border-top:2px solid #2b3a52"></div>
+      <div class="step" style="width:220px;position:relative"><b>Port scan</b><div class="muted" style="font-size:13px">Test host → Web</div><div class="circle" style="background:#ffb14e;width:30px;height:30px;margin:16px auto 10px"></div>10:02<div><span class="pill p-med">MED</span> 20 pts</div></div>
+      <div class="step" style="width:220px;position:relative"><b>Unexpected DB path</b><div class="muted" style="font-size:13px">Web → DB :5432</div><div class="circle" style="background:#f45f6f;width:30px;height:30px;margin:16px auto 10px"></div>10:08<div><span class="pill p-high">HIGH</span> 40 pts</div></div>
+      <div class="step" style="width:220px;position:relative"><b>Large DB transfer</b><div class="muted" style="font-size:13px">DB → Web (reply)</div><div class="circle" style="background:#b083f7;width:30px;height:30px;margin:16px auto 10px"></div>10:16<div><span class="pill p-med">MED</span> 30 pts</div></div>
+      <div class="step" style="width:220px;position:relative"><b>External upload</b><div class="muted" style="font-size:13px">Web → external</div><div class="circle" style="background:#f45f6f;width:30px;height:30px;margin:16px auto 10px"></div>10:24<div><span class="pill p-high">HIGH</span> 30 pts</div></div>
+    </div>
+    <div class="card" style="background:#172a44;text-align:center;font-size:17px;margin-top:10px">One correlated incident: possible compromise of the web tier, with database access and outbound data transfer.<br><b style="color:#fff">Score 20 + 40 + 30 + 30 = 120 → <span class="pill p-high">HIGH</span></b></div>
+  </div>
+  <p class="note">Starting point: link alerts on related machines within 30 minutes; score 70+ as HIGH. Tune during testing.</p>
+  <div class="foot">Cloud Network Detection &amp; Response • Team Explainer</div>
+</section>
+
+<!-- 25 DASHBOARD -->
+<section class="slide">
+  <div class="kicker">PRODUCT</div>
+  <h1>What the analyst sees in the dashboard</h1>
+  <p class="sub" style="margin-bottom:16px">The interface should answer: what happened, why it matters and what to do next</p>
+  <div class="body" style="flex-direction:row;gap:0;background:#0f1828;border-radius:14px;padding:16px">
+    <div style="width:200px;background:#111c2e;border-radius:10px;padding:16px;font-size:15px;line-height:2.3">
+      <div style="font-weight:700;color:#fff;line-height:1.4;margin-bottom:6px">NDR CONSOLE</div>
+      <div>Overview</div><div>Traffic</div><div>Alerts</div><div style="background:#1b2a44;border-radius:6px;padding:0 8px;margin:0 -8px">Incidents</div><div>Assets</div><div>Audit log</div><div>Settings</div>
+    </div>
+    <div style="flex:1;padding-left:18px;display:flex;flex-direction:column;gap:14px">
+      <div style="display:flex;justify-content:flex-end;font-size:13px;color:#9fb0c6">Signed in: analyst@team • role: admin</div>
+      <div class="grid g3" style="gap:14px">
+        <div class="card" style="background:#172a44"><span style="font-size:28px;font-weight:700;color:#fff">12</span> &nbsp;Alerts (24 h)</div>
+        <div class="card" style="background:#172a44"><span style="font-size:28px;font-weight:700;color:#f45f6f">1</span> &nbsp;High incident</div>
+        <div class="card" style="background:#172a44"><span style="font-size:28px;font-weight:700;color:#fff">5</span> &nbsp;Monitored hosts</div>
+      </div>
+      <div class="card" style="flex:1">
+        <div style="font-size:12px;letter-spacing:.12em;color:#7f8ea3;margin-bottom:8px">RECENT ALERTS</div>
+        <div style="display:grid;grid-template-columns:1.3fr 1.3fr 90px;row-gap:14px;align-items:center;font-size:15px">
+          <div>Unexpected Web → DB</div><div class="mono" style="font-size:14px">10.0.1.10 → 10.0.2.20:5432</div><div><span class="pill p-high">HIGH</span></div>
+          <div>External upload</div><div class="mono" style="font-size:14px">10.0.1.10 → external receiver</div><div><span class="pill p-high">HIGH</span></div>
+          <div>Port scan pattern</div><div class="mono" style="font-size:14px">10.0.3.10 → 10.0.1.10</div><div><span class="pill p-med">MED</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="note" style="padding-top:10px">Illustrative mock-up — final UI will be implemented in React. Severities match the rule table on slide 20.</p>
+  <div class="foot">Cloud Network Detection &amp; Response • Team Explainer</div>
+</section>
+
+<!-- 26 RESPONSE -->
+<section class="slide">
+  <div class="kicker">RESPONSE</div>
+  <h1>Response: human-approved containment</h1>
+  <p class="sub">The system recommends and records actions; an administrator makes the decision</p>
+  <div class="body">
+    <div style="display:flex;gap:10px">
+      <div class="card bar orange" style="flex:1"><h3>Alert raised</h3>Evidence is stored</div><div class="arrow">→</div>
+      <div class="card bar blue" style="flex:1"><h3>Analyst review</h3>Confirm / dismiss</div><div class="arrow">→</div>
+      <div class="card bar purple" style="flex:1"><h3>Approval</h3>Signed-in admin authorises</div><div class="arrow">→</div>
+      <div class="card bar red" style="flex:1"><h3>Quarantine</h3>Apply restricted SG</div>
+    </div>
+    <div class="grid g3">
+      <div class="card"><h3>How isolation works</h3>Save the original security-group attachments. Replace the instance ENI's security groups with a quarantine group that allows only the management path.</div>
+      <div class="card bar orange"><h3>Live-connection gap <span class="fix">NEW</span></h3>Security groups track connections, so an upload already in progress may continue. Test isolation during a live transfer; fall back to a deny network ACL or stopping the instance.</div>
+      <div class="card"><h3>Safety and undo</h3>Keep a controlled management path. Restore using the saved original SG IDs. Log who approved each action and when. The NDR's IAM role may only modify tagged lab instances.</div>
+    </div>
+  </div>
+  <div class="foot">Cloud Network Detection &amp; Response • Team Explainer</div>
+</section>
+
+<!-- 27 STACK -->
+<section class="slide">
+  <div class="kicker">IMPLEMENTATION</div>
+  <h1>Technology stack</h1>
+  <p class="sub">Use familiar, low-cost components; avoid unnecessary complexity</p>
+  <div class="body">
+    <div class="grid g2">
+      <div class="card bar blue"><h3>AWS</h3>VPC • EC2 • IAM (least privilege) • S3 • VPC Flow Logs</div>
+      <div class="card bar purple"><h3>Processing</h3>Python • boto3 • Pandas • NumPy</div>
+      <div class="card bar orange"><h3>Detection</h3>Rules • statistical baselines • scikit-learn (optional)</div>
+      <div class="card bar green"><h3>Storage / API</h3>PostgreSQL • FastAPI • login with admin / analyst roles • audit log</div>
+      <div class="card bar cyan"><h3>Dashboard</h3>React • charts • incident views</div>
+      <div class="card bar red"><h3>Workflow</h3>GitHub • issues • automated tests on sample logs • documentation</div>
+    </div>
+  </div>
+  <div class="foot">Cloud Network Detection &amp; Response • Team Explainer</div>
+</section>
+
+<!-- 28 ROADMAP -->
+<section class="slide">
+  <div class="kicker">PLAN</div>
+  <h1>12-week implementation roadmap <span class="fix">UPDATED</span></h1>
+  <p class="sub">Build a working detection loop early, then add depth</p>
+  <div class="body">
+    <div class="grid g7" style="gap:10px;flex:1">
+      <div class="card" style="padding:14px;font-size:14px"><div class="pill p-low" style="margin-bottom:10px">Wk 1–2</div><h3 style="font-size:15px">AWS lab + Flow Logs</h3>1-min, custom format. Run a normal session, a scan and a Web → DB transfer.<p class="muted" style="margin-top:8px">✓ Raw logs inspected</p></div>
+      <div class="card" style="padding:14px;font-size:14px"><div class="pill p-low" style="margin-bottom:10px">Wk 3–4</div><h3 style="font-size:15px">Parser + direction + first rules</h3>Initiator logic, scan and path rules, sample-log tests.<p class="muted" style="margin-top:8px">✓ Scan alert works</p></div>
+      <div class="card" style="padding:14px;font-size:14px"><div class="pill p-low" style="margin-bottom:10px">Wk 5–6</div><h3 style="font-size:15px">Role policy + baselines</h3>Transfer and beacon rules; start collecting normal traffic.<p class="muted" style="margin-top:8px">✓ All five hosts covered</p></div>
+      <div class="card" style="padding:14px;font-size:14px"><div class="pill p-low" style="margin-bottom:10px">Wk 7–8</div><h3 style="font-size:15px">Database + API + login + UI</h3>Roles and audit log from day one.<p class="muted" style="margin-top:8px">✓ End-to-end dashboard</p></div>
+      <div class="card" style="padding:14px;font-size:14px"><div class="pill p-low" style="margin-bottom:10px">Wk 9–10</div><h3 style="font-size:15px">Correlation + scoring</h3>Optional: Isolation Forest compared against rules alone.<p class="muted" style="margin-top:8px">✓ Alerts form incidents</p></div>
+      <div class="card" style="padding:14px;font-size:14px"><div class="pill p-low" style="margin-bottom:10px">Wk 11</div><h3 style="font-size:15px">Approved isolation + undo</h3>Tested during a live transfer.<p class="muted" style="margin-top:8px">✓ Host can be restored</p></div>
+      <div class="card" style="padding:14px;font-size:14px"><div class="pill p-low" style="margin-bottom:10px">Wk 12</div><h3 style="font-size:15px">Testing + report + demo</h3>Recorded replay as demo backup.<p class="muted" style="margin-top:8px">✓ Targets measured</p></div>
+    </div>
+  </div>
+  <p class="note">Team split: (1) AWS &amp; testing • (2) detection, database &amp; API • (3) dashboard, incidents &amp; response</p>
+  <div class="foot">Cloud Network Detection &amp; Response • Team Explainer</div>
+</section>
+
+<!-- 29 TESTING -->
+<section class="slide">
+  <div class="kicker">TESTING</div>
+  <h1>How we will prove the project works <span class="fix">TARGETS ADDED</span></h1>
+  <p class="sub" style="margin-bottom:14px">Measure detection quality, not just whether the dashboard looks good</p>
+  <div class="body" style="gap:6px">
+    <table style="border-spacing:0 7px">
+      <tr><th>Metric</th><th>Question</th><th>Target (starting point)</th></tr>
+      <tr><td><span class="dot" style="background:#36cfdd"></span>&nbsp; Detection coverage</td><td>Which simulated scenarios generated alerts?</td><td>Each core attack detected in ≥ 9 of 10 runs</td></tr>
+      <tr><td><span class="dot" style="background:#ffb14e"></span>&nbsp; False-positive rate</td><td>How often did legitimate traffic raise alerts?</td><td>&lt; 5 alerts/day over a 3-day normal run<br><span class="muted" style="font-size:13px">5 hosts × 288 windows = 1,440 windows/day</span></td></tr>
+      <tr><td><span class="dot" style="background:#4f8ff7"></span>&nbsp; Alert delay</td><td>How long from the <b>start of the attack</b> to the alert?</td><td>&lt; 15 minutes</td></tr>
+      <tr><td><span class="dot" style="background:#b083f7"></span>&nbsp; Evidence quality</td><td>Can a teammate explain why an alert fired?</td><td>Explained from the dashboard alone in &lt; 2 minutes</td></tr>
+      <tr><td><span class="dot" style="background:#3ccf8e"></span>&nbsp; Response safety</td><td>Can isolation be approved, audited and undone?</td><td>10/10 isolate + restore; live transfer stops; every action audited</td></tr>
+    </table>
+  </div>
+  <p class="note" style="padding-top:0">Test both attack traffic and realistic normal traffic: busy periods, backups and admin activity.</p>
+  <div class="foot">Cloud Network Detection &amp; Response • Team Explainer</div>
+</section>
+
+<!-- 30 LIMITS -->
+<section class="slide">
+  <div class="kicker">LIMITS</div>
+  <h1>What this prototype cannot claim</h1>
+  <p class="sub">Be honest about the visibility provided by the selected data sources</p>
+  <div class="body">
+    <div class="grid g3">
+      <div class="card bar orange"><h3>Flow Logs do not show</h3><ul><li>Packet payloads</li><li>Passwords or SQL content</li><li>Files being transferred</li><li>Exact user actions inside an application</li></ul></div>
+      <div class="card bar purple"><h3>Detection is not certainty</h3><ul><li>Anomaly ≠ attack</li><li>Large transfer ≠ theft</li><li>Connection ≠ successful login</li><li>External IP ≠ malicious by itself</li></ul></div>
+      <div class="card bar blue"><h3>Production needs more</h3><ul><li>Scale and reliability testing</li><li>Host / DNS telemetry</li><li>High availability and multi-account support</li><li>Monitoring of the NDR system itself</li></ul><p class="muted" style="margin-top:8px">Login and access control are now part of the core build.</p></div>
+    </div>
+  </div>
+  <p class="note">Our goal is a credible, explainable educational prototype — not a replacement for commercial NDR or GuardDuty.</p>
+  <div class="foot">Cloud Network Detection &amp; Response • Team Explainer</div>
+</section>
+
+<!-- 31 EXTENSIONS -->
+<section class="slide">
+  <div class="kicker">ROADMAP</div>
+  <h1>Possible extensions after the core system works</h1>
+  <p class="sub">Prioritise complete, testable detections before adding more features</p>
+  <div class="body">
+    <div class="grid g3">
+      <div class="card bar green"><h3>Useful next steps</h3><ul><li>DNS query monitoring</li><li>Linux authentication logs</li><li>CloudWatch host metrics</li><li>Threat-intelligence lookups</li></ul></div>
+      <div class="card bar purple"><h3>Advanced experiments</h3><ul><li>Jitter-tolerant beaconing analysis</li><li>Isolation Forest tuning</li><li>Packet-capture side demo</li><li>More server roles / RDS</li></ul></div>
+      <div class="card bar red"><h3>Not in the core promise</h3><ul><li>Deep packet inspection</li><li>Decrypting MSRPC</li><li>Enterprise-scale AI</li><li>Automatic unreviewed isolation</li></ul></div>
+    </div>
+  </div>
+  <div class="foot">Cloud Network Detection &amp; Response • Team Explainer</div>
+</section>
+
+<!-- 32 COMPARISON -->
+<section class="slide">
+  <div class="kicker">COMPARISON</div>
+  <h1>NDR vs IDS vs Firewall</h1>
+  <p class="sub" style="margin-bottom:10px">Different purposes; they work best together</p>
+  <div class="body" style="gap:4px">
+    <table style="font-size:14px;border-spacing:0 6px">
+      <tr><th></th><th>Firewall</th><th>IDS</th><th>NDR</th></tr>
+      <tr><td>Main job</td><td>Allow / block traffic</td><td>Detect and alert</td><td>Detect behaviour, investigate and support response</td></tr>
+      <tr><td>Typical method</td><td>Rules: IP, port, protocol</td><td>Signatures / rules / anomaly checks</td><td>Behaviour over time, context and correlation</td></tr>
+      <tr><td>Primary output</td><td>Permit or deny decision</td><td>Security alert</td><td>Alert, incident context and response workflow</td></tr>
+      <tr><td>Can it block?</td><td>Yes, its main role</td><td>Usually passive; an IPS can block</td><td>May trigger response actions or integrations</td></tr>
+      <tr><td>Example</td><td>Block inbound SSH from internet</td><td>Alert on known attack pattern</td><td>Flag unusual Web → DB access plus outbound transfer</td></tr>
+    </table>
+    <div class="card bar cyan" style="font-size:14.5px;padding:12px 18px"><b style="color:#fff">"Why not just use GuardDuty?"</b> GuardDuty is a managed service whose logic we cannot inspect. Our prototype is transparent, enforces our shop's own communication policy, and shows how each detection works.</div>
+  </div>
+  <div class="foot">Cloud Network Detection &amp; Response • Team Explainer</div>
+</section>
+
+<!-- 33 CLOSING -->
+<section class="slide">
+  <div class="kicker">CLOSING</div>
+  <h1>The project in one sentence</h1>
+  <p class="sub" style="font-size:20px;color:#fff">Turn cloud network activity into explainable security incidents and controlled response.</p>
+  <div class="body">
+    <div class="grid g4">
+      <div class="card bar blue"><h3>Observe</h3>VPC Flow Logs</div>
+      <div class="card bar purple"><h3>Detect</h3>Rules + statistics (+ ML)</div>
+      <div class="card bar orange"><h3>Explain</h3>Evidence + correlation</div>
+      <div class="card bar green"><h3>Respond</h3>Human-approved action</div>
+    </div>
+    <p style="text-align:center;font-size:18px;margin:30px auto 0;max-width:900px;line-height:1.5">Build a small system that works end-to-end, explain every alert, test against normal traffic, and never isolate a host without human approval.</p>
+  </div>
+  <p class="note" style="font-size:18px;color:#36cfdd">Questions / team discussion</p>
+  <div class="foot">Cloud Network Detection &amp; Response • Team Explainer</div>
+</section>
+
+<!-- 34 GLOSSARY -->
+<section class="slide">
+  <div class="kicker">APPENDIX</div>
+  <h1>Key terms used in the project</h1>
+  <p class="sub" style="margin-bottom:12px">Quick reference for team discussions</p>
+  <div class="body" style="gap:0">
+    <table style="font-size:14.5px;border-spacing:0 5px">
+      <tr><td style="width:230px">Flow</td><td>A network communication record aggregated over a time interval, for one direction.</td></tr>
+      <tr><td>Initiator / reply flow</td><td>The host that opened a connection, and the record of traffic coming back to it.</td></tr>
+      <tr><td>Baseline</td><td>A measured picture of typical behaviour for a host or role.</td></tr>
+      <tr><td>Anomaly</td><td>Behaviour that differs from what is normally observed.</td></tr>
+      <tr><td>C2</td><td>Command-and-control communication between a compromised host and the attacker.</td></tr>
+      <tr><td>Lateral movement</td><td>Moving from one compromised host to another inside a network.</td></tr>
+      <tr><td>Exfiltration</td><td>Unauthorised transfer of data out of an environment.</td></tr>
+      <tr><td>Correlation</td><td>Combining related alerts into a single incident story.</td></tr>
+      <tr><td>Security group (SG)</td><td>AWS's stateful firewall attached to an instance's network interface.</td></tr>
+    </table>
+  </div>
+  <div class="foot">Cloud Network Detection &amp; Response • Team Explainer</div>
+</section>
+
+</body>
+</html>

@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Copper Kettle Supply{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="demo-bar">Demo shop for the WireGhost lab. No real orders, no payments.</div>
+  <header class="top">
+    <a class="brand" href="/"><span class="kettle" aria-hidden="true"></span>Copper Kettle Supply</a>
+    <a class="cart-link" href="/cart">Cart{% if cart_count %} <span class="count">{{ cart_count }}</span>{% endif %}</a>
+  </header>
+  <main class="wrap">
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="foot">Copper Kettle Supply · a made-up shop for a student security project</footer>
+</body>
+</html>

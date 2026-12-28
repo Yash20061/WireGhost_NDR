@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Checkout · Copper Kettle Supply{% endblock %}
+{% block content %}
+<h1>Checkout</h1>
+<div class="checkout">
+  <form method="post" action="/checkout" class="panel form" novalidate>
+    {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+    <label for="name">Full name</label>
+    <input id="name" name="name" autocomplete="name" value="{{ form.name or '' }}" required>
+    <label for="email">Email</label>
+    <input id="email" name="email" type="email" autocomplete="email" value="{{ form.email or '' }}" required>
+    <label for="address">Delivery address</label>
+    <textarea id="address" name="address" rows="3" autocomplete="street-address" required>{{ form.address or '' }}</textarea>
+    <p class="muted">This is a demo: no payment is taken and nothing is shipped.</p>
+    <button class="btn">Place order · {{ total | money }}</button>
+  </form>
+  <aside class="panel">
+    <h2>Summary</h2>
+    {% for p, q in lines %}
+    <div class="line"><span class="grow">{{ q }} × {{ p.name }}</span><span>{{ (p.price_cents * q) | money }}</span></div>
+    {% endfor %}
+    <div class="line total"><span class="grow">Total</span><span class="price">{{ total | money }}</span></div>
+  </aside>
+</div>
+{% endblock %}

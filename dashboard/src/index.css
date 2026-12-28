@@ -1,0 +1,163 @@
+@import "tailwindcss";
+
+/*
+  WireGhost theme. Two themes, one set of names. Components use the tokens (bg-surface, text-muted, …), never raw hex.
+  Light is the default; <html data-theme="dark"> switches every token at once.
+  All text pairs pass WCAG AA in both themes.
+*/
+:root {
+  /* Light: zinc neutrals, one indigo accent. Severity colours only mean severity. */
+  --bg: #fafafa;
+  --sidebar: #fafafa;
+  --surface: #ffffff;
+  --raised: #f4f4f5;
+  --hover: #f7f7f8;
+  --chip: #f4f4f5;
+  --border: #e9e9ec;
+  --line: #f1f1f3;
+  --control: #ececef;
+  --control-border: #e1e1e6;
+  --disabled: #ececef;
+  --selected: #f1f2fe;
+
+  --text: #09090b;   /* 19:1 on bg */
+  --body: #3f3f46;   /* 10:1 */
+  --muted: #52525b;  /* 7.4:1 */
+  --subtle: #6b6b74; /* 5.1:1, smallest allowed for text */
+
+  --accent: #4f46e5;
+  --accent-hover: #4338ca;
+  --accent-text: #4338ca;
+  --on-accent: #ffffff;
+
+  --high: #e11d48;
+  --high-hover: #be123c;
+  --high-text: #be123c;
+  --on-high: #ffffff;
+  --high-wash: #fff1f2;
+  --high-edge: #fecdd3;
+  --high-ink: #881337;
+  --med: #f59e0b;
+  --med-text: #a16207;
+  --low: #0ea5e9;
+  --low-text: #0369a1;
+  --ok-wash: #eef2ff;
+  --ok-edge: #c7d2fe;
+  --ok-ink: #3730a3;
+
+  --chart-band: rgb(113 113 122 / 0.2);
+  --backdrop: rgb(9 9 11 / 0.4);
+  --shadow: 0 20px 50px rgb(9 9 11 / 0.14);
+  --card-shadow: 0 1px 2px rgb(9 9 11 / 0.04);
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  /* Dark: near-black zinc, soft indigo accent. */
+  --bg: #09090b;
+  --sidebar: #09090b;
+  --surface: #111113;
+  --raised: #18181b;
+  --hover: #151518;
+  --chip: #1f1f23;
+  --border: #212125;
+  --line: #1a1a1e;
+  --control: #27272a;
+  --control-border: #2e2e33;
+  --disabled: #27272a;
+  --selected: #17162e;
+
+  --text: #fafafa;   /* 19:1 on bg */
+  --body: #d4d4d8;   /* 13.5:1 */
+  --muted: #a1a1aa;  /* 7.8:1 */
+  --subtle: #8b8b94; /* 5.9:1 */
+
+  --accent: #818cf8;
+  --accent-hover: #a5b4fc;
+  --accent-text: #a5b4fc;
+  --on-accent: #0b0b1a;
+
+  --high: #fb7185;
+  --high-hover: #fda4af;
+  --high-text: #fda4af;
+  --on-high: #1f0510;
+  --high-wash: #1f0f14;
+  --high-edge: #4c1d2a;
+  --high-ink: #fecdd3;
+  --med: #fbbf24;
+  --med-text: #fcd34d;
+  --low: #38bdf8;
+  --low-text: #7dd3fc;
+  --ok-wash: #15142b;
+  --ok-edge: #312e81;
+  --ok-ink: #c7d2fe;
+
+  --chart-band: rgb(161 161 170 / 0.14);
+  --backdrop: rgb(0 0 0 / 0.7);
+  --shadow: 0 24px 60px rgb(0 0 0 / 0.6);
+  --card-shadow: none;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-sidebar: var(--sidebar);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-hover: var(--hover);
+  --color-chip: var(--chip);
+  --color-border: var(--border);
+  --color-line: var(--line);
+  --color-control: var(--control);
+  --color-control-border: var(--control-border);
+  --color-disabled: var(--disabled);
+  --color-selected: var(--selected);
+  --color-text: var(--text);
+  --color-body: var(--body);
+  --color-muted: var(--muted);
+  --color-subtle: var(--subtle);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-text: var(--accent-text);
+  --color-on-accent: var(--on-accent);
+  --color-high: var(--high);
+  --color-high-hover: var(--high-hover);
+  --color-high-text: var(--high-text);
+  --color-on-high: var(--on-high);
+  --color-high-wash: var(--high-wash);
+  --color-high-edge: var(--high-edge);
+  --color-high-ink: var(--high-ink);
+  --color-med: var(--med);
+  --color-med-text: var(--med-text);
+  --color-low: var(--low);
+  --color-low-text: var(--low-text);
+  --color-ok-wash: var(--ok-wash);
+  --color-ok-edge: var(--ok-edge);
+  --color-ok-ink: var(--ok-ink);
+  --shadow-dialog: var(--shadow);
+  --shadow-card: var(--card-shadow);
+}
+
+@theme {
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-display: "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+@layer base {
+  body { @apply bg-bg text-text font-sans text-sm leading-[1.5] antialiased; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  a { color: var(--accent-text); }
+  a:hover { color: var(--accent-hover); }
+  dialog::backdrop { background: var(--backdrop); }
+}
+
+@keyframes wg-pulse {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent); }
+  100% { box-shadow: 0 0 0 8px transparent; }
+}
+.live-dot { animation: wg-pulse 1.8s ease-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .live-dot { animation: none; }
+  * { transition-duration: 1ms !important; }
+}

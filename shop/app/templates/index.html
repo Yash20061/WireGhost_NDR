@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <h1>Good things for everyday carry</h1>
+  <p>Small batch, built to last, shipped in recycled boxes.</p>
+</section>
+<ul class="grid">
+  {% for p in products %}
+  <li class="card">
+    <a href="/p/{{ p.slug }}" class="tile" style="--tile: {{ p.colour }}" aria-hidden="true" tabindex="-1">{{ p.name[0] }}</a>
+    <div class="card-body">
+      <a href="/p/{{ p.slug }}" class="name">{{ p.name }}</a>
+      <div class="row">
+        <span class="price">{{ p.price_cents | money }}</span>
+        {% if p.stock > 0 %}
+        <form method="post" action="/cart/add">
+          <input type="hidden" name="product_id" value="{{ p.id }}">
+          <button class="btn small">Add to cart</button>
+        </form>
+        {% else %}<span class="muted">Sold out</span>{% endif %}
+      </div>
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+{% endblock %}
